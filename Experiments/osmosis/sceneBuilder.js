@@ -674,13 +674,15 @@ function createDeformablePotatoCylinder() {
 // MAIN SCENE BUILDER
 // =========================================================================
 export function createLabScene(container) {
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeef2f6);
-
     const width = container.clientWidth || window.innerWidth - 390;
     const height = container.clientHeight || window.innerHeight - 60;
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.05, 30);
+    // 1. Scene + Shared 4-Wall Kenyan Laboratory Room & Workbench (Y = 0.50)
+    const scene = new THREE.Scene();
+    buildLabRoomAndBench(scene);
+
+    // 2. Camera & Free-Roam OrbitControls
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.05, 80);
     camera.position.set(0.02, 1.24, 1.84);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -689,26 +691,40 @@ export function createLabScene(container) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.minDistance = 0.34;
-    controls.maxDistance = 3.05;
+    controls.maxDistance = 3.2;
     controls.maxPolarAngle = Math.PI * 0.485;
     controls.target.set(0.02, 0.70, 0.0);
+    controls.update();
 
-    // Build shared 4-walled Kenyan school lab room & workbench (top surface at Y = 0.50)
-    buildLabRoomAndBench(scene);
+    // 3. Natural Bright Classroom Biology Lab Lighting (matches shared KCSE labs)
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd6d3cd, 1.15);
+    scene.add(hemiLight);
 
-    // Studio fill light tailored for glass refraction & organic potato shading
-    const benchSpot = new THREE.DirectionalLight(0xfffaf0, 0.72);
-    benchSpot.position.set(0.6, 2.3, 1.4);
-    benchSpot.castShadow = true;
-    benchSpot.shadow.mapSize.set(1024, 1024);
-    scene.add(benchSpot);
+    const keyLight = new THREE.DirectionalLight(0xfffef8, 1.25);
+    keyLight.position.set(2.0, 4.0, 2.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 12;
+    keyLight.shadow.camera.left = -2.5;
+    keyLight.shadow.camera.right = 2.5;
+    keyLight.shadow.camera.top = 2.5;
+    keyLight.shadow.camera.bottom = -2.5;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.015;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+    fillLight.position.set(-2.8, 2.1, 1.2);
+    scene.add(fillLight);
 
     // =========================================================================
     // 1. POTATO PREPARATION STATION (Front-Left: X = -0.54, Z = 0.18)
@@ -911,21 +927,30 @@ export function createLabScene(container) {
     matMesh.receiveShadow = true;
     scene.add(matMesh);
 
+    // Bright borosilicate glass material (tuned for classroom lighting without HDRI darkening)
     const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
+        color: 0xdbeafe,
         transparent: true,
-        opacity: 0.26,
-        roughness: 0.06,
-        metalness: 0.05,
-        transmission: 0.65,
+        opacity: 0.34,
+        roughness: 0.07,
+        metalness: 0.06,
+        reflectivity: 0.92,
         depthWrite: false,
+        side: THREE.DoubleSide,
+    });
+
+    const glassRimMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.65,
+        roughness: 0.2,
     });
 
     const beakerConfigs = [
-        { key: 'A', mol: '0.0 M', sub: 'Distilled Water', accent: '#0284c7', liqCol: 0xd8f1ff, liqOp: 0.34 },
-        { key: 'B', mol: '0.2 M', sub: 'Sucrose (aq)', accent: '#0d9488', liqCol: 0xcae8fb, liqOp: 0.38 },
-        { key: 'C', mol: '0.4 M', sub: 'Sucrose (aq)', accent: '#d97706', liqCol: 0xbde0f6, liqOp: 0.42 },
-        { key: 'D', mol: '0.8 M', sub: 'Conc. Sucrose', accent: '#e11d48', liqCol: 0xadd4ee, liqOp: 0.48 },
+        { key: 'A', mol: '0.0 M', sub: 'Distilled Water', accent: '#0284c7', liqCol: 0xd8f1ff, liqOp: 0.36 },
+        { key: 'B', mol: '0.2 M', sub: 'Sucrose (aq)', accent: '#0d9488', liqCol: 0xcae8fb, liqOp: 0.40 },
+        { key: 'C', mol: '0.4 M', sub: 'Sucrose (aq)', accent: '#d97706', liqCol: 0xbde0f6, liqOp: 0.44 },
+        { key: 'D', mol: '0.8 M', sub: 'Conc. Sucrose', accent: '#e11d48', liqCol: 0xadd4ee, liqOp: 0.50 },
     ];
 
     const beakersMap = {};
@@ -953,7 +978,7 @@ export function createLabScene(container) {
         bottom.position.y = 0.0025;
         bGroup.add(bottom);
 
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(bRadius, 0.0025, 10, 28), glassMat);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(bRadius, 0.0025, 10, 28), glassRimMat);
         rim.rotation.x = Math.PI / 2;
         rim.position.y = bHeight;
         bGroup.add(rim);
@@ -975,7 +1000,7 @@ export function createLabScene(container) {
 
         const meniscus = new THREE.Mesh(
             new THREE.TorusGeometry(bRadius * 0.9, 0.0014, 8, 28),
-            new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 })
+            new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.78 })
         );
         meniscus.rotation.x = Math.PI / 2;
         meniscus.position.y = 0.005 + liqHeight;
@@ -1026,7 +1051,7 @@ export function createLabScene(container) {
     compareCard.receiveShadow = true;
     compareGroup.add(compareCard);
 
-    // Raised centre acrylic cradles so rigid 0.0 M stays straight while limp 0.8 M visibly droops!
+    // Raised centre cradles so rigid 0.0 M stays straight while limp 0.8 M visibly droops
     const cradleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.35 });
     const compareSlotXs = [-0.114, -0.038, 0.038, 0.114];
     const compareWorldPositions = compareSlotXs.map((localX) => {
@@ -1059,7 +1084,7 @@ export function createLabScene(container) {
             tileSlotPos,
             beakerRestPos,
             comparePos: compareWorldPositions[idx],
-            fxControlled: false, // true while fx.js actively flies this cylinder
+            fxControlled: false,
         };
     });
 
@@ -1141,7 +1166,7 @@ export function createLabScene(container) {
     vWall.renderOrder = 4;
     vBeakerGroup.add(vWall);
 
-    const vRim = new THREE.Mesh(new THREE.TorusGeometry(vBeakerR, 0.0026, 10, 28), glassMat);
+    const vRim = new THREE.Mesh(new THREE.TorusGeometry(vBeakerR, 0.0026, 10, 28), glassRimMat);
     vRim.rotation.x = Math.PI / 2;
     vRim.position.y = vBeakerH;
     vBeakerGroup.add(vRim);
@@ -1151,7 +1176,7 @@ export function createLabScene(container) {
         new THREE.MeshPhysicalMaterial({
             color: 0xdcf4ff,
             transparent: true,
-            opacity: 0.3,
+            opacity: 0.32,
             roughness: 0.08,
             depthWrite: false,
         })
@@ -1171,7 +1196,7 @@ export function createLabScene(container) {
     vWaterLabel.renderOrder = 5;
     vBeakerGroup.add(vWaterLabel);
 
-    // Visking Assembly (lifts up before Step 3, lowers into distilled water in Step 3)
+    // Visking Assembly (raised before Step 3, lowers into distilled water in Step 3)
     const viskingAssemblyGroup = new THREE.Group();
     const viskingRaisedPos = new THREE.Vector3(viskingX, BENCH_Y + 0.165, viskingZ);
     const viskingSubmergedPos = new THREE.Vector3(viskingX, BENCH_Y + 0.065, viskingZ);
@@ -1273,7 +1298,6 @@ export function createLabScene(container) {
     capLiquidCol.renderOrder = 3;
     viskingAssemblyGroup.add(capLiquidCol);
 
-    // Bright meniscus cap at the top of the capillary sucrose column
     const capMeniscusCap = new THREE.Mesh(
         new THREE.TorusGeometry(0.004, 0.0011, 8, 18),
         new THREE.MeshBasicMaterial({ color: 0xfda4af })
@@ -1420,7 +1444,6 @@ export function createLabScene(container) {
     const exoMat = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.85 });
 
     const fluxParticles = [];
-    // 4 beakers: A (+1 strong), B (+1 mild), C (-1 mild), D (-1 strong)
     const fluxDirs = [1, 1, -1, -1];
     const fluxCounts = [12, 7, 7, 12];
     beakerXs.forEach((bx, idx) => {
@@ -1435,14 +1458,14 @@ export function createLabScene(container) {
                 dir,
                 angle: (k / fluxCounts[idx]) * Math.PI * 2,
                 yOff: ((k % 3) - 1) * 0.015,
-                phase: (k / fluxCounts[idx]) + idx * 0.17,
+                phase: k / fluxCounts[idx] + idx * 0.17,
                 minR: 0.009,
-                maxR: 0.040,
+                maxR: 0.04,
             });
         }
     });
 
-    // Strong endosmosis water particles entering the submerged Visking bag
+    // Endosmosis water particles entering the submerged Visking bag
     for (let k = 0; k < 14; k++) {
         const m = new THREE.Mesh(fluxParticleGeo, endoMat);
         fluxGroup.add(m);
@@ -1454,12 +1477,84 @@ export function createLabScene(container) {
             yOff: ((k % 4) - 1.5) * 0.016,
             phase: k / 14,
             minR: 0.022,
-            maxR: 0.050,
+            maxR: 0.05,
         });
     }
 
     // =========================================================================
-    // 9. CAMERA PRESETS & SMOOTH TRANSITION CONTROLLER
+    // 9. 3D FLOATING APPARATUS LABELS (Read by LabShell "3D Labels" Toggle)
+    // =========================================================================
+    const labelAnchors = [
+        {
+            id: 'cuttingTile',
+            title: 'Potato & Cork Borer Station',
+            sub: '40.0 mm Cylinders · Ruler & Scalpel',
+            pos: new THREE.Vector3(-0.54, 0.64, 0.18),
+        },
+        {
+            id: 'balance',
+            title: 'Analytical Balance (±0.01 g)',
+            sub: 'Initial (m₁) & Final (m₂) Mass',
+            pos: new THREE.Vector3(-0.52, 0.68, -0.14),
+        },
+        {
+            id: 'blotter',
+            title: 'Filter-Paper Blotting Pad',
+            sub: 'Remove Excess Surface Moisture',
+            pos: new THREE.Vector3(-0.31, 0.58, 0.20),
+        },
+        {
+            id: 'beakerA',
+            title: 'Beaker A (0.0 M H₂O)',
+            sub: 'Hypotonic → Swells (+18.0%)',
+            pos: new THREE.Vector3(-0.21, 0.69, 0.02),
+        },
+        {
+            id: 'beakerB',
+            title: 'Beaker B (0.2 M Sucrose)',
+            sub: 'Slightly Hypotonic (+7.0%)',
+            pos: new THREE.Vector3(-0.06, 0.69, 0.02),
+        },
+        {
+            id: 'beakerC',
+            title: 'Beaker C (0.4 M Sucrose)',
+            sub: 'Slightly Hypertonic (−3.0%)',
+            pos: new THREE.Vector3(0.09, 0.69, 0.02),
+        },
+        {
+            id: 'beakerD',
+            title: 'Beaker D (0.8 M Sucrose)',
+            sub: 'Hypertonic → Flaccid (−22.0%)',
+            pos: new THREE.Vector3(0.24, 0.69, 0.02),
+        },
+        {
+            id: 'compareBench',
+            title: 'Turgidity Comparison Bench',
+            sub: 'Rigid Turgid vs. Limp Flaccid',
+            pos: new THREE.Vector3(0.06, 0.60, 0.215),
+        },
+        {
+            id: 'visking',
+            title: 'Visking Tubing Osmometer',
+            sub: '20% Sucrose in H₂O (+32.5 mm)',
+            pos: new THREE.Vector3(0.48, 0.90, 0.12),
+        },
+        {
+            id: 'timer',
+            title: 'Digital Bench Timer',
+            sub: '30-Minute Osmosis Incubation',
+            pos: new THREE.Vector3(0.48, 0.68, -0.22),
+        },
+        {
+            id: 'board',
+            title: 'Osmosis Analysis Board',
+            sub: '% Mass Curve & 0.34 M Isotonic',
+            pos: new THREE.Vector3(0.02, 1.03, -0.35),
+        },
+    ];
+
+    // =========================================================================
+    // 10. CAMERA PRESETS & SMOOTH TRANSITION CONTROLLER
     // =========================================================================
     const CAMERA_PRESETS = {
         bench: {
@@ -1502,7 +1597,6 @@ export function createLabScene(container) {
         };
     }
 
-    // Cancel preset lerp if user grabs orbit controls manually
     const onControlsStart = () => {
         camAnim = null;
     };
@@ -1521,7 +1615,7 @@ export function createLabScene(container) {
     }
 
     // =========================================================================
-    // 10. STATE SYNCHRONISATION
+    // 11. STATE SYNCHRONISATION
     // =========================================================================
     let lastBalanceSig = '';
     let lastTimerSig = '';
@@ -1568,7 +1662,6 @@ export function createLabScene(container) {
                 cylObj.mesh.visible = !!cylState.visible;
                 cylObj.updateDeform(cylState);
 
-                // Only snap resting transforms when fx.js is not actively flying this strip
                 if (!cylObj.fxControlled) {
                     if (cylState.location === 'tile') {
                         cylObj.mesh.position.copy(cylObj.tileSlotPos);
@@ -1584,7 +1677,6 @@ export function createLabScene(container) {
                         cylObj.mesh.rotation.set(0, 0.1, Math.PI / 2);
                     } else if (cylState.location === 'compare') {
                         cylObj.mesh.position.copy(cylObj.comparePos);
-                        // Horizontal along X so negative local X droops straight downward (-Y)
                         cylObj.mesh.rotation.set(0, 0, Math.PI / 2);
                     }
                 }
@@ -1599,7 +1691,7 @@ export function createLabScene(container) {
         }
 
         const turgor = snapshot.viskingTurgor ?? 0.28;
-        const bagRadScale = 0.68 + turgor * 0.44; // visibly swells taut from 0.80 -> 1.12
+        const bagRadScale = 0.68 + turgor * 0.44;
         const bagHeightScale = 0.94 + turgor * 0.10;
         viskingBagMesh.scale.set(bagRadScale, bagHeightScale, bagRadScale);
         viskingLiquidMesh.visible = !!snapshot.viskingFilled;
@@ -1641,7 +1733,6 @@ export function createLabScene(container) {
         }
     }
 
-    // Handle container resize cleanly
     const onResize = () => {
         const w = container.clientWidth || window.innerWidth - 390;
         const h = container.clientHeight || window.innerHeight - 60;
@@ -1666,11 +1757,13 @@ export function createLabScene(container) {
         camera,
         renderer,
         controls,
+        labelAnchors,
         syncWithState,
         setCameraPreset,
         updateCamera,
         update: updateCamera,
         dispose,
+        cleanup: dispose,
 
         // Apparatus references used by fx.js
         BENCH_Y,
