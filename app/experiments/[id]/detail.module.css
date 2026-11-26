@@ -98,7 +98,10 @@
   padding: var(--sp-6) 0;
   border-bottom: 1px solid var(--border);
 }
-.procedureStep:last-child { border-bottom: none; }
+
+.procedureStep:last-child {
+  border-bottom: none;
+}
 
 .stepNum {
   font-size: 13px;
@@ -139,28 +142,6 @@
   gap: var(--sp-3);
 }
 
-.readyBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: var(--accent);
-  color: var(--paper);
-  padding: 3px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--r-sm);
-}
-
-.readyBadgeDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #5eead4;
-  box-shadow: 0 0 6px #5eead4;
-}
-
 .readyHeading {
   font-family: 'Fraunces', Georgia, serif;
   font-size: var(--text-h2);
@@ -182,6 +163,13 @@
   align-items: center;
   gap: var(--sp-4);
   margin-top: var(--sp-2);
+}
+
+.launchBtnLoading {
+  font-size: 16px;
+  padding: 12px 24px;
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .lockedNotice {

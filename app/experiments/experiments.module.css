@@ -69,9 +69,17 @@
   font-weight: 500;
 }
 
-.subjectHeadingChemistry { color: var(--chemistry); }
-.subjectHeadingPhysics   { color: var(--physics); }
-.subjectHeadingBiology   { color: var(--biology); }
+.subjectHeadingChemistry {
+  color: var(--chemistry);
+}
+
+.subjectHeadingPhysics {
+  color: var(--physics);
+}
+
+.subjectHeadingBiology {
+  color: var(--biology);
+}
 
 /* Card grid - 4 columns desktop, 2 tablet, 1 mobile */
 .cardGrid {
@@ -80,7 +88,16 @@
   gap: var(--sp-4);
 }
 
-.cardTag {
+.card {
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+}
+
+.cardBtn {
+  margin-top: auto;
+  padding: 9px 14px;
+  font-size: 13px;
   align-self: flex-start;
 }
 
@@ -94,6 +111,11 @@
 @media (max-width: 600px) {
   .cardGrid {
     grid-template-columns: 1fr;
+  }
+
+  .cardBtn {
+    width: 100%;
+    justify-content: center;
   }
 
   .filterTabs {

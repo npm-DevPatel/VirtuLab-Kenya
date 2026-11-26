@@ -10,8 +10,8 @@ const FILTERS = ['All', ...subjects];
 
 const subjectTagClass = {
   Chemistry: 'subject-tag--chemistry',
-  Physics:   'subject-tag--physics',
-  Biology:   'subject-tag--biology',
+  Physics: 'subject-tag--physics',
+  Biology: 'subject-tag--biology',
 };
 
 export default function ExperimentsPage() {
@@ -71,29 +71,20 @@ export default function ExperimentsPage() {
 
                 <div className={styles.cardGrid}>
                   {exps.map((exp) => (
-                    <Link
+                    <article
                       key={exp.id}
-                      href={`/experiments/${exp.id}`}
-                      className="experiment-card"
-                      aria-label={`${exp.title} - ${exp.subject}`}
+                      className={`experiment-card ${styles.card}`}
                     >
-                      <span className={`subject-tag ${subjectTagClass[exp.subject]} ${styles.cardTag}`}>
-                        {exp.subject}
-                      </span>
                       <h3 className="experiment-card__title">{exp.title}</h3>
                       <p className="experiment-card__desc">{exp.description}</p>
-                      <span className="experiment-card__status">
-                        {exp.hasInteractiveSim ? (
-                          <>
-                            <span style={{ color: 'var(--accent)', fontWeight: 700 }}>●</span> 3D Lab Ready
-                          </>
-                        ) : (
-                          <>
-                            <ArrowIcon /> Preview available
-                          </>
-                        )}
-                      </span>
-                    </Link>
+                      <Link
+                        href={`/experiments/${exp.id}`}
+                        className={`btn btn-primary ${styles.cardBtn}`}
+                        aria-label={`Open ${exp.title}`}
+                      >
+                        Open Experiment →
+                      </Link>
+                    </article>
                   ))}
                 </div>
 
@@ -104,13 +95,5 @@ export default function ExperimentsPage() {
         </div>
       </main>
     </>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
   );
 }

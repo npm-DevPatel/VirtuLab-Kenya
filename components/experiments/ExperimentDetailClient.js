@@ -42,8 +42,8 @@ const LabShell = dynamic(
 
 const subjectLabel = {
   Chemistry: 'Chemistry Laboratory',
-  Physics:   'Physics Laboratory',
-  Biology:   'Biology Laboratory',
+  Physics: 'Physics Laboratory',
+  Biology: 'Biology Laboratory',
 };
 
 export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSlug }) {
@@ -59,11 +59,11 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
 
   const shouldOpenLab = (isLabRequested && !closedByStudent) || manuallyOpened;
 
-  // All 12 experiments now launch the universal LabShell when user is logged in.
   const isLabActive = Boolean(shouldOpenLab && user);
   const showLockedPrompt = Boolean(shouldOpenLab && !user && !authLoading);
 
   function handleLaunchClick() {
+    if (authLoading) return;
     if (user) {
       setClosedByStudent(false);
       setManuallyOpened(true);
@@ -78,6 +78,29 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
     if (searchParams.get('lab')) {
       router.replace(`/experiments/${exp.id}`);
     }
+  }
+
+  // Wait cleanly if the user refreshed directly on a ?lab=true URL
+  if (shouldOpenLab && authLoading) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9999,
+          background: '#0f172a',
+          color: '#f8fafc',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontFamily: 'system-ui, -apple-system, sans-serif',
+        }}
+      >
+        <p style={{ fontSize: '16px', fontWeight: 500 }}>
+          Loading 3D Virtual Laboratory…
+        </p>
+      </div>
+    );
   }
 
   // Active full-screen 3D lab view
@@ -135,12 +158,9 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
             </div>
           )}
 
-          {/* Interactive 3D Lab Launch Block — available for ALL experiments */}
+          {/* Interactive 3D Lab Launch Block */}
           <div className={styles.readyBlock} role="region" aria-label="Interactive 3D Simulation">
             <div className={styles.readyBadgeRow}>
-              <span className={styles.readyBadge}>
-                <span className={styles.readyBadgeDot} /> 3D Virtual Lab Ready
-              </span>
               <span className="mono-small" style={{ color: 'var(--accent)', fontWeight: 600 }}>
                 {exp.subject} Practical
               </span>
@@ -158,7 +178,15 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
             </div>
 
             <div className={styles.readyActions}>
-              {user ? (
+              {authLoading ? (
+                <button
+                  type="button"
+                  disabled
+                  className={`btn btn-primary ${styles.launchBtnLoading}`}
+                >
+                  Checking access…
+                </button>
+              ) : user ? (
                 <button
                   type="button"
                   onClick={handleLaunchClick}

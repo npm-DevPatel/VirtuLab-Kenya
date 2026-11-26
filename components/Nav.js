@@ -46,13 +46,11 @@ export default function SiteNav() {
         </nav>
 
         {/* Auth area - desktop */}
-        <div className={styles.auth}>
-          {loading ? (
-             <span className={styles.navLink}>Loading...</span>
-          ) : loggedIn ? (
+        <div className={styles.auth} style={{ minWidth: '215px', justifyContent: 'flex-end' }}>
+          {loading ? null : loggedIn ? (
             <>
               <Link href="/experiments" className="btn btn-primary">My Experiments</Link>
-              <button onClick={handleLogout} className={styles.navLink} style={{background: 'none', border: 'none', cursor: 'pointer', padding: 0}}>Sign out</button>
+              <button onClick={handleLogout} className={styles.navLink} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>Sign out</button>
             </>
           ) : (
             <>
@@ -86,7 +84,7 @@ export default function SiteNav() {
           ) : loggedIn ? (
             <>
               <Link href="/experiments" className={`btn btn-primary ${styles.mobileAuthBtn}`} onClick={() => setMenuOpen(false)}>My Experiments</Link>
-              <button onClick={() => { handleLogout(); setMenuOpen(false); }} className={styles.mobileLink} style={{background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-2) 0', textAlign: 'left', width: 'fit-content'}}>Sign out</button>
+              <button onClick={() => { handleLogout(); setMenuOpen(false); }} className={styles.mobileLink} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-2) 0', textAlign: 'left', width: 'fit-content' }}>Sign out</button>
             </>
           ) : (
             <>
@@ -104,10 +102,10 @@ function LogoMark() {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
       {/* Stylised flask - two lines for the neck, triangular body, a drop inside */}
-      <rect x="11" y="2" width="6" height="8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6"/>
-      <path d="M11 10 L4 24 Q3.5 26 6 26 H22 Q24.5 26 24 24 L17 10 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
-      <circle cx="14" cy="19" r="2.5" fill="currentColor" opacity="0.25"/>
-      <circle cx="18" cy="22" r="1.2" fill="currentColor" opacity="0.18"/>
+      <rect x="11" y="2" width="6" height="8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M11 10 L4 24 Q3.5 26 6 26 H22 Q24.5 26 24 24 L17 10 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="14" cy="19" r="2.5" fill="currentColor" opacity="0.25" />
+      <circle cx="18" cy="22" r="1.2" fill="currentColor" opacity="0.18" />
     </svg>
   );
 }
