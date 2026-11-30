@@ -42,6 +42,7 @@ export default function SiteNav() {
         {/* Desktop links */}
         <nav className={styles.links} aria-label="Main navigation">
           <Link href="/experiments" className={styles.navLink}>Experiments</Link>
+          <Link href="/about" className={styles.navLink}>About</Link>
           <Link href="/#how-it-works" className={styles.navLink}>How it works</Link>
         </nav>
 
@@ -77,6 +78,7 @@ export default function SiteNav() {
       {menuOpen && (
         <div className={styles.mobileMenu} role="navigation" aria-label="Mobile navigation">
           <Link href="/experiments" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Experiments</Link>
+          <Link href="/about" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>About</Link>
           <Link href="/#how-it-works" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>How it works</Link>
           <hr className="divider" />
           {loading ? (

@@ -77,6 +77,14 @@ export class HudController {
             this.labelsLayer.appendChild(el);
             return { el, pos: anchor.pos };
         });
+
+        // Always start with 3D labels OFF when an experiment launches
+        this.labelsLayer.classList.add('hidden');
+        if (this.btnToggleLabels) {
+            this.btnToggleLabels.classList.remove('active');
+            this.btnToggleLabels.innerHTML =
+                '<span class="dot-indicator"></span> 3D Labels: OFF';
+        }
     }
 
     update3DLabels() {
@@ -180,6 +188,9 @@ export class HudController {
             this.btnToggleLabels.classList.toggle('active', !isHidden);
             this.btnToggleLabels.innerHTML = `<span class="dot-indicator"></span> 3D Labels: ${isHidden ? 'OFF' : 'ON'
                 }`;
+            if (!isHidden) {
+                this.update3DLabels();
+            }
         });
 
         const setCamActive = (activeBtn, preset) => {

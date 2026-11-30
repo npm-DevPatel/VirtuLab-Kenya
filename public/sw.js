@@ -1,8 +1,8 @@
-const STATIC_CACHE = 'virtulab-static-v1';
-const PAGES_CACHE = 'virtulab-pages-v1';
+const STATIC_CACHE = 'virtulab-static-v2';
+const PAGES_CACHE = 'virtulab-pages-v2';
 const VALID_CACHES = [STATIC_CACHE, PAGES_CACHE];
 
-const SHELL_URLS = ['/', '/experiments', '/manifest.json', '/icon.svg'];
+const SHELL_URLS = ['/', '/experiments', '/about', '/manifest.json', '/icon.svg'];
 
 // Never intercept Firebase Auth / Firestore network calls
 const BYPASS_HOSTS = [

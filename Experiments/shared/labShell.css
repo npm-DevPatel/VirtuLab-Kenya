@@ -845,3 +845,65 @@
 .exp1-root .hidden {
     display: none !important;
 }
+
+/* ==========================================================================
+   FULL-SIDEBAR SMOOTH VERTICAL SCROLLING
+   ========================================================================== */
+.lab-shell-root .workspace,
+.exp1-root .workspace {
+    min-height: 0;
+}
+
+.lab-shell-root .lab-sidebar,
+.exp1-root .lab-sidebar {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--lab-border-strong, #c5bfb2) transparent;
+}
+
+.lab-shell-root .lab-sidebar::-webkit-scrollbar,
+.exp1-root .lab-sidebar::-webkit-scrollbar {
+    width: 7px;
+}
+
+.lab-shell-root .lab-sidebar::-webkit-scrollbar-track,
+.exp1-root .lab-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.lab-shell-root .lab-sidebar::-webkit-scrollbar-thumb,
+.exp1-root .lab-sidebar::-webkit-scrollbar-thumb {
+    background: var(--lab-border-strong, #c5bfb2);
+    border-radius: 999px;
+}
+
+.lab-shell-root .lab-sidebar::-webkit-scrollbar-thumb:hover,
+.exp1-root .lab-sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--lab-ink-muted, #787670);
+}
+
+.lab-shell-root .sidebar-top-steps,
+.exp1-root .sidebar-top-steps {
+    flex-shrink: 0;
+}
+
+.lab-shell-root .sidebar-bottom-tabs,
+.exp1-root .sidebar-bottom-tabs {
+    flex: 1 0 auto !important;
+    overflow: visible !important;
+    display: flex;
+    flex-direction: column;
+}
+
+.lab-shell-root .tab-panels,
+.exp1-root .tab-panels {
+    flex: 1 0 auto !important;
+    overflow: visible !important;
+    padding-bottom: 32px !important;
+}

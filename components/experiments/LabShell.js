@@ -1,5 +1,5 @@
 'use client';
-
+import { applyLabLightingPolish } from '@/Experiments/shared/labEnvironment.js';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -44,6 +44,7 @@ export default function LabShell({ experiment }) {
                 if (oldCanvas) oldCanvas.remove();
 
                 labScene = sceneMod.createLabScene(container, experiment);
+                disposeLighting = applyLabLightingPolish(labScene.scene, labScene.renderer);
 
                 const StateClass =
                     stateMod.ExperimentState || stateMod.TitrationState || stateMod.default;
@@ -181,6 +182,7 @@ export default function LabShell({ experiment }) {
             if (animId) cancelAnimationFrame(animId);
             if (hud?.cleanup) hud.cleanup();
             if (labScene?.cleanup) labScene.cleanup();
+            if (disposeLighting) disposeLighting();
         };
     }, [user, loading, experiment]);
 
@@ -210,7 +212,7 @@ export default function LabShell({ experiment }) {
                         className="btn-nav-tool active"
                         title="Show/Hide 3D Apparatus Names"
                     >
-                        <span className="dot-indicator"></span> 3D Labels: ON
+                        <span className="dot-indicator"></span> 3D Labels: OFF
                     </button>
                     <button
                         id="btn-swap-side"
@@ -228,7 +230,7 @@ export default function LabShell({ experiment }) {
             {/* Main Split Workspace */}
             <main id="workspace" className="workspace dock-right">
                 <div id="canvas-container" ref={containerRef} className="canvas-stage">
-                    <div id="labels-layer" className="labels-layer"></div>
+                    <div id="labels-layer" className="labels-layer hidden"></div>
 
                     <button
                         id="btn-collapse-sidebar"
