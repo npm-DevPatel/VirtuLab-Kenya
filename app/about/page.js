@@ -2,6 +2,7 @@ import Link from 'next/link';
 import SiteNav from '@/components/Nav';
 import { experiments, subjects } from '@/lib/experiments';
 import styles from './about.module.css';
+import AboutHeroActions from './AboutHeroActions';
 
 export const metadata = {
     title: 'About — VirtuLab Kenya',
@@ -74,14 +75,7 @@ export default function AboutPage() {
                             Biology practicals without being held back by limited apparatus, costly
                             reagents, or unreliable internet connections.
                         </p>
-                        <div className={styles.heroActions}>
-                            <Link href="/experiments" className="btn btn-primary">
-                                Explore All 12 Experiments →
-                            </Link>
-                            <Link href="/signup" className="btn btn-secondary">
-                                Create Free Account
-                            </Link>
-                        </div>
+                        <AboutHeroActions />
 
                         {/* Key stats strip */}
                         <div className={styles.statsGrid}>
