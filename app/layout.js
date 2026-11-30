@@ -1,42 +1,48 @@
+import { Fraunces, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google';
 import { AuthProvider } from '@/components/AuthProvider';
-import './globals.css';
 import { OfflineProvider } from '@/components/OfflineProvider';
+import './globals.css';
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-display',
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+});
 
 export const metadata = {
-  title: {
-    default: 'VirtuLab Kenya - Virtual Science Practicals for Secondary Schools',
-    template: '%s | VirtuLab Kenya',
-    manifest: '/manifest.json',
-    appleWebApp: {
-      capable: true,
-      statusBarStyle: 'default',
-      title: 'VirtuLab Kenya',
-    },
-  },
+  title: 'VirtuLab Kenya — 3D KCSE Science Laboratory',
   description:
-    'Free, browser-based virtual science practicals for Kenyan secondary school students. KCSE-aligned experiments in Chemistry, Physics and Biology - no lab equipment needed.',
-  keywords: ['KCSE', 'virtual lab', 'chemistry', 'physics', 'biology', 'Kenya', 'secondary school'],
+    'Free, offline-capable 3D virtual Chemistry, Physics, and Biology practicals for Kenyan secondary schools.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'VirtuLab Kenya',
+  },
+};
+
+export const viewport = {
+  themeColor: '#0f5257',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </head>
-      <body>
-        <AuthProvider>
-          {children}
-        </AuthProvider>
-      </body>
-    </html>
-  );
-}
-
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+    >
       <body>
         <AuthProvider>
           <OfflineProvider>{children}</OfflineProvider>
