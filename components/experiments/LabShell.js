@@ -26,6 +26,7 @@ export default function LabShell({ experiment }) {
         let animId = null;
         let hud = null;
         let labScene = null;
+        let disposeLighting = null;
 
         async function initExperiment() {
             try {
@@ -209,7 +210,7 @@ export default function LabShell({ experiment }) {
                 <div className="header-right">
                     <button
                         id="btn-toggle-labels"
-                        className="btn-nav-tool active"
+                        className="btn-nav-tool"
                         title="Show/Hide 3D Apparatus Names"
                     >
                         <span className="dot-indicator"></span> 3D Labels: OFF
