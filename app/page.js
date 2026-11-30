@@ -1,192 +1,173 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import SiteNav from '@/components/Nav';
-import { HeroIllustration, ChemistryIcon, PhysicsIcon, BiologyIcon } from '@/components/Illustrations';
-import { getBySubject } from '@/lib/experiments';
-import { HeroCtas, CtaStrip, FooterAuthLinks } from '@/components/AuthAwareCTAs';
-import styles from './home.module.css';
+import { useOffline } from '@/components/OfflineProvider';
+import { experiments, subjects } from '@/lib/experiments';
+import styles from './experiments.module.css';
 
-export const metadata = {
-  title: 'VirtuLab Kenya - Virtual Science Practicals for Secondary Schools',
-  description:
-    'Free, guided, KCSE-aligned virtual lab practicals for Kenyan secondary schools. Run Chemistry, Physics and Biology experiments - no equipment needed.',
+const FILTERS = ['All', ...subjects];
+
+const subjectTagClass = {
+  Chemistry: 'subject-tag--chemistry',
+  Physics: 'subject-tag--physics',
+  Biology: 'subject-tag--biology',
 };
 
-const subjectData = [
-  {
-    id: 'chemistry',
-    label: 'Chemistry',
-    tagClass: 'subject-tag--chemistry',
-    colorVar: '--chemistry',
-    Icon: ChemistryIcon,
-    iconColor: '#B4452A',
-    description:
-      'Acid-base titrations, inorganic and organic qualitative analysis, thermochemistry and reaction kinetics.',
-  },
-  {
-    id: 'physics',
-    label: 'Physics',
-    tagClass: 'subject-tag--physics',
-    colorVar: '--physics',
-    Icon: PhysicsIcon,
-    iconColor: '#2A5B8C',
-    description:
-      'Circuit experiments, optics with convex lenses, and classical mechanics - pendula, springs and Hooke\'s Law.',
-  },
-  {
-    id: 'biology',
-    label: 'Biology',
-    tagClass: 'subject-tag--biology',
-    colorVar: '--biology',
-    Icon: BiologyIcon,
-    iconColor: '#5B7A3A',
-    description:
-      'Food tests, enzyme activity, osmosis and diffusion, and specimen identification with dichotomous keys.',
-  },
-];
+export default function ExperimentsPage() {
+  const [activeFilter, setActiveFilter] = useState('All');
+  const {
+    isOnline,
+    supported,
+    savedIds,
+    bulkProgress,
+    saveExperiment,
+    removeExperiment,
+    saveAll,
+    isSaved,
+    isSaving,
+  } = useOffline();
 
-const howItWorks = [
-  { n: '01', step: 'Create a free account - no card, no spam.' },
-  { n: '02', step: 'Browse the catalogue and pick the practical your class is covering.' },
-  { n: '03', step: 'Follow the guided, step-by-step 3D simulation of the real lab procedure.' },
-  { n: '04', step: 'Review your results and compare against expected values.' },
-];
+  const visibleSubjects =
+    activeFilter === 'All' ? subjects : [activeFilter];
 
-export default function HomePage() {
+  const allIds = experiments.map((e) => e.id);
+  const allSaved = allIds.every((id) => savedIds.includes(id));
+
   return (
     <>
       <SiteNav />
-
-      <main>
-        {/* ── Hero ───────────────────────────────────────────────── */}
-        <section className={styles.hero} aria-labelledby="hero-headline">
-          <div className={`container ${styles.heroInner}`}>
-            <div className={styles.heroContent}>
-              <p className={`mono-small text-muted ${styles.heroEyebrow}`}>
-                KCSE-ALIGNED · CHEMISTRY · PHYSICS · BIOLOGY
+      <main className={styles.page}>
+        {/* Page header */}
+        <div className={`container ${styles.pageHeader}`}>
+          <div className={styles.headerTopRow}>
+            <div>
+              <h1 className={styles.pageTitle}>Experiments</h1>
+              <p className={`text-muted ${styles.pageSubtitle}`}>
+                12 guided practicals across Chemistry, Physics and Biology.
               </p>
-              <h1 id="hero-headline" className={`display ${styles.heroHeadline}`}>
-                Run the science practicals your school&rsquo;s lab can&rsquo;t.
-              </h1>
-              <p className={styles.heroSub}>
-                A free, guided virtual lab for Kenyan secondary school students. Twelve
-                KCSE-aligned experiments across Chemistry, Physics and Biology - no
-                equipment, no reagents, no working lab needed.
-              </p>
-              <HeroCtas 
-                className={styles.heroCtas} 
-                btnPrimaryClass="btn btn-primary" 
-                btnSecondaryClass="btn btn-secondary" 
-              />
             </div>
-            <div className={styles.heroArt} aria-hidden="true">
-              <HeroIllustration className={styles.heroSvg} />
-            </div>
-          </div>
-        </section>
 
-        <hr className="divider" />
-
-        {/* ── Problem statement ───────────────────────────────────── */}
-        <section className={styles.problem} aria-labelledby="problem-heading">
-          <div className="container">
-            <h2 id="problem-heading" className={styles.problemHeading}>The gap this addresses</h2>
-            <p className={styles.problemText}>
-              Most Kenyan public secondary schools do not have functional science labs. Chemicals
-              are unavailable, equipment is broken or absent, and practical examinations still
-              appear on the KCSE. Students prepare for experiments they have never done. VirtuLab
-              Kenya is a direct response to that gap - not a supplement for schools that already
-              have labs, but a substitute for those that don&rsquo;t.
-            </p>
-          </div>
-        </section>
-
-        <hr className="divider" />
-
-        {/* ── Subject overview ────────────────────────────────────── */}
-        <section aria-label="Subject areas">
-          {subjectData.map((subject, i) => {
-            const experiments = getBySubject(subject.label);
-            const dimBg = i % 2 === 1;
-            return (
-              <div
-                key={subject.id}
-                className={`${styles.subjectBlock} ${dimBg ? styles.subjectBlockDim : ''}`}
-              >
-                <div className={`container ${styles.subjectInner}`}>
-                  <div className={styles.subjectMeta}>
-                    <subject.Icon size={44} color={subject.iconColor} />
-                    <span
-                      className={`subject-tag ${subject.tagClass}`}
-                      style={{ fontSize: '13px' }}
-                    >
-                      {subject.label}
-                    </span>
-                    <p className={`text-muted ${styles.subjectDesc}`}>{subject.description}</p>
-                  </div>
-                  <ol className={styles.subjectList}>
-                    {experiments.map((exp) => (
-                      <li key={exp.id} className={styles.subjectListItem}>
-                        <Link href={`/experiments/${exp.id}`} className={styles.subjectExpLink}>
-                          {exp.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+            {supported && (
+              <div className={styles.offlineToolbar}>
+                <span className={styles.offlineCount}>
+                  {savedIds.length} / {experiments.length} saved offline
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={!isOnline || Boolean(bulkProgress) || allSaved}
+                  onClick={() => saveAll(allIds)}
+                >
+                  {bulkProgress
+                    ? `Downloading ${bulkProgress.completed}/${bulkProgress.total}…`
+                    : allSaved
+                      ? 'All 12 Labs Saved ✓'
+                      : 'Download All 12 Labs'}
+                </button>
               </div>
-            );
-          })}
-        </section>
-
-        <hr className="divider" />
-
-        {/* ── How it works ────────────────────────────────────────── */}
-        <section id="how-it-works" className={styles.howSection} aria-labelledby="how-heading">
-          <div className="container">
-            <h2 id="how-heading" className={styles.sectionHeading}>How it works</h2>
-            <ol className={styles.stepsList}>
-              {howItWorks.map((item) => (
-                <li key={item.n} className={styles.step}>
-                  <span className={`mono ${styles.stepNum}`}>{item.n}</span>
-                  <span className={styles.stepText}>{item.step}</span>
-                </li>
-              ))}
-            </ol>
+            )}
           </div>
-        </section>
 
-        <hr className="divider" />
-
-        {/* ── CTA strip ───────────────────────────────────────────── */}
-        <CtaStrip 
-          sectionClass={styles.ctaStrip}
-          containerClass="container"
-          headingClass={styles.ctaHeading}
-          subClass={styles.ctaSub}
-          btnClass="btn btn-primary"
-        />
-      </main>
-
-      {/* ── Footer ──────────────────────────────────────────────── */}
-      <footer className={styles.footer}>
-        <div className={`container ${styles.footerInner}`}>
-          <div className={styles.footerLogo}>
-            <span className={styles.footerWordmark}>VirtuLab Kenya</span>
-            <p className={`text-muted text-small ${styles.footerTagline}`}>
-              Virtual science practicals for Kenyan secondary schools.
-            </p>
-          </div>
-          <nav className={styles.footerLinks} aria-label="Footer navigation">
-            <Link href="/experiments" className={styles.footerLink}>Experiments</Link>
-            <FooterAuthLinks footerLinkClass={styles.footerLink} />
+          {/* Subject filter tabs */}
+          <nav className={styles.filterTabs} aria-label="Filter experiments by subject">
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                id={`filter-${f.toLowerCase()}`}
+                className={`${styles.filterTab} ${activeFilter === f ? styles.filterTabActive : ''}`}
+                onClick={() => setActiveFilter(f)}
+                aria-pressed={activeFilter === f}
+              >
+                {f}
+              </button>
+            ))}
           </nav>
         </div>
-        <div className={`container ${styles.footerBottom}`}>
-          <p className="text-muted text-small">
-            Built for the APT4900 capstone project, USIU-Africa.
-          </p>
+
+        <hr className="divider" />
+
+        {/* Subject sections */}
+        <div className="container">
+          {visibleSubjects.map((subject) => {
+            const exps = experiments.filter((e) => e.subject === subject);
+            return (
+              <section
+                key={subject}
+                className={styles.subjectSection}
+                aria-labelledby={`section-${subject.toLowerCase()}`}
+              >
+                <div className={styles.subjectHeadRow}>
+                  <h2
+                    id={`section-${subject.toLowerCase()}`}
+                    className={`${styles.subjectHeading} ${styles[`subjectHeading${subject}`]}`}
+                  >
+                    {subject}
+                  </h2>
+                  <span className={`subject-tag ${subjectTagClass[subject]}`}>{subject}</span>
+                </div>
+
+                <div className={styles.cardGrid}>
+                  {exps.map((exp) => {
+                    const saved = isSaved(exp.id);
+                    const saving = isSaving(exp.id);
+                    const unavailableOffline = !isOnline && !saved;
+
+                    return (
+                      <article
+                        key={exp.id}
+                        className={`experiment-card ${styles.card} ${unavailableOffline ? styles.cardDimmed : ''
+                          }`}
+                      >
+                        <h3 className="experiment-card__title">{exp.title}</h3>
+                        <p className="experiment-card__desc">{exp.description}</p>
+
+                        <div className={styles.cardActions}>
+                          <Link
+                            href={`/experiments/${exp.id}`}
+                            className={`btn btn-primary ${styles.cardBtn}`}
+                            aria-label={`Open ${exp.title}`}
+                          >
+                            {unavailableOffline ? 'Needs Wi-Fi' : 'Open Experiment →'}
+                          </Link>
+
+                          {supported && (
+                            <button
+                              type="button"
+                              className={`${styles.saveBtn} ${saved ? styles.saveBtnSaved : ''
+                                }`}
+                              disabled={saving || (!saved && !isOnline)}
+                              onClick={() =>
+                                saved
+                                  ? removeExperiment(exp.id)
+                                  : saveExperiment(exp.id)
+                              }
+                              title={
+                                saved
+                                  ? 'Saved for offline use (click to remove)'
+                                  : 'Download this experiment for offline use'
+                              }
+                            >
+                              {saving
+                                ? 'Saving…'
+                                : saved
+                                  ? 'Offline ✓'
+                                  : '↓ Save'}
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                <hr className="divider" style={{ marginTop: 'var(--sp-12)' }} />
+              </section>
+            );
+          })}
         </div>
-      </footer>
+      </main>
     </>
   );
 }

@@ -6,12 +6,9 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import SiteNav from '@/components/Nav';
 import { useAuth } from '@/components/AuthProvider';
+import { useOffline } from '@/components/OfflineProvider';
 import styles from '@/app/experiments/[id]/detail.module.css';
 
-/**
- * Universal Lab Shell — dynamically loaded (no SSR) for all 12 experiments.
- * The shell itself handles the per-experiment module imports internally.
- */
 const LabShell = dynamic(
   () => import('@/components/experiments/LabShell'),
   {
@@ -48,6 +45,14 @@ const subjectLabel = {
 
 export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSlug }) {
   const { user, loading: authLoading } = useAuth();
+  const {
+    isOnline,
+    supported,
+    isSaved,
+    isSaving,
+    saveExperiment,
+    removeExperiment,
+  } = useOffline();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -58,9 +63,11 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
   const [closedByStudent, setClosedByStudent] = useState(false);
 
   const shouldOpenLab = (isLabRequested && !closedByStudent) || manuallyOpened;
-
   const isLabActive = Boolean(shouldOpenLab && user);
   const showLockedPrompt = Boolean(shouldOpenLab && !user && !authLoading);
+
+  const savedOffline = isSaved(exp.id);
+  const savingOffline = isSaving(exp.id);
 
   function handleLaunchClick() {
     if (authLoading) return;
@@ -80,7 +87,6 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
     }
   }
 
-  // Wait cleanly if the user refreshed directly on a ?lab=true URL
   if (shouldOpenLab && authLoading) {
     return (
       <div
@@ -103,7 +109,6 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
     );
   }
 
-  // Active full-screen 3D lab view
   if (isLabActive) {
     return <LabShell experiment={exp} onExit={handleExitLab} />;
   }
@@ -141,20 +146,23 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
                 <h3 className={styles.lockedCardHeading}>Authentication Required</h3>
               </div>
               <p className={styles.lockedCardText}>
-                You must be logged in to open the interactive 3D virtual laboratory.
-                Please sign in with your student or teacher account to continue.
+                {isOnline
+                  ? 'You must be logged in to open the interactive 3D virtual laboratory. Please sign in with your student or teacher account to continue.'
+                  : 'You are currently offline. Connect to Wi-Fi once to sign in—your session will then stay active offline.'}
               </p>
-              <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
-                <Link
-                  href={`/login?redirect=/experiments/${exp.id}?lab=true`}
-                  className="btn btn-primary"
-                >
-                  Log in to Launch 3D Lab
-                </Link>
-                <Link href="/signup" className="btn btn-secondary">
-                  Create Free Account
-                </Link>
-              </div>
+              {isOnline && (
+                <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
+                  <Link
+                    href={`/login?redirect=/experiments/${exp.id}?lab=true`}
+                    className="btn btn-primary"
+                  >
+                    Log in to Launch 3D Lab
+                  </Link>
+                  <Link href="/signup" className="btn btn-secondary">
+                    Create Free Account
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -187,14 +195,49 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
                   Checking access…
                 </button>
               ) : user ? (
-                <button
-                  type="button"
-                  onClick={handleLaunchClick}
-                  className="btn btn-primary"
-                  style={{ fontSize: '16px', padding: '12px 24px' }}
-                >
-                  Launch 3D Virtual Lab →
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleLaunchClick}
+                    className="btn btn-primary"
+                    style={{ fontSize: '16px', padding: '12px 24px' }}
+                    disabled={!isOnline && !savedOffline}
+                  >
+                    {!isOnline && !savedOffline
+                      ? 'Connect to Wi-Fi to Load'
+                      : 'Launch 3D Virtual Lab →'}
+                  </button>
+
+                  {supported && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{
+                        fontSize: '14px',
+                        padding: '12px 18px',
+                        ...(savedOffline
+                          ? {
+                            background: '#ecfdf5',
+                            color: '#047857',
+                            borderColor: '#a7f3d0',
+                          }
+                          : {}),
+                      }}
+                      disabled={savingOffline || (!savedOffline && !isOnline)}
+                      onClick={() =>
+                        savedOffline
+                          ? removeExperiment(exp.id)
+                          : saveExperiment(exp.id)
+                      }
+                    >
+                      {savingOffline
+                        ? 'Downloading Lab…'
+                        : savedOffline
+                          ? 'Available Offline ✓'
+                          : '↓ Save for Offline'}
+                    </button>
+                  )}
+                </>
               ) : (
                 <>
                   <Link
@@ -205,7 +248,9 @@ export default function ExperimentDetailClient({ exp, subjectTagClass, subjectSl
                     🔒 Log in to Launch 3D Lab
                   </Link>
                   <span className={styles.lockedNotice}>
-                    Account required to record results and perform practical
+                    {isOnline
+                      ? 'Account required to record results and perform practical'
+                      : 'Offline — sign in once while online to unlock saved labs'}
                   </span>
                 </>
               )}

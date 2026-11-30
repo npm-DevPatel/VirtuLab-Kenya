@@ -1,0 +1,19 @@
+{
+    "name": "VirtuLab Kenya — 3D KCSE Science Laboratory",
+    "short_name": "VirtuLab KE",
+    "description": "Offline-capable 3D virtual Chemistry, Physics, and Biology practicals for KCSE students.",
+    "start_url": "/experiments",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#f7f5f0",
+    "theme_color": "#0f5257",
+    "icons": [
+        {
+            "src": "/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}
